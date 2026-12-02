@@ -1,0 +1,691 @@
+{
+  "name": "AI Lead Qualification & Smart Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1hI7Xu_65SleTq3SEPyLDhH11jHRR7SNahyXPPxHQBcE",
+          "mode": "list",
+          "cachedResultName": "Automated Lead Notification System (n8n)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hI7Xu_65SleTq3SEPyLDhH11jHRR7SNahyXPPxHQBcE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1376175981,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hI7Xu_65SleTq3SEPyLDhH11jHRR7SNahyXPPxHQBcE/edit#gid=1376175981"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        112
+      ],
+      "id": "975e1707-01cf-408b-9f1d-22c4a222768a",
+      "name": "New Lead Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "zwRpUt4vl5yjX4xB",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a6a1f24-bc15-4e9e-8e6a-31491ad05b1b",
+              "name": "notify_high",
+              "value": "adam.jones3122@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "4b6fd569-bd39-48e8-bfe3-56e7b008f9dd",
+              "name": "notify_medium",
+              "value": "vishwagad2000@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "78826b9c-24c4-4ea7-88ce-811b593feaa3",
+              "name": "Owner",
+              "value": "Ameya",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -752,
+        112
+      ],
+      "id": "fe378c35-be27-4fa3-a113-f11cce90c8dc",
+      "name": "Client Settings"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3aa92041-a319-41ed-9f30-79de761f8b6d",
+              "name": "lead_text",
+              "value": "=Name: {{ $('New Lead Trigger').item.json.Name }}\nEmail: {{ $('New Lead Trigger').item.json.Email }}\nMessage: {{ $('New Lead Trigger').item.json.Message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -544,
+        112
+      ],
+      "id": "bd81a11d-5fb7-468a-9867-9daae79edbe6",
+      "name": "Prepare Lead Text"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cb84e58b-25f7-4281-91dc-fc1b5e1355cc",
+              "leftValue": "={{ $json.output[0].content[0].text }}",
+              "rightValue": "=HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "487142b5-72d9-41d0-9223-e350f208b512",
+              "leftValue": "={{ $json.output[0].content[0].text }}",
+              "rightValue": "=MEDIUM",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -112,
+        432
+      ],
+      "id": "4e3e33db-4820-489a-9e62-c439d952a2b4",
+      "name": "Check Lead Priority",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a lead qualification assistant.\n\nClassify the lead below into ONE category only:\n- High (clear intent to buy, pricing, hire, urgent)\n- Medium (general interest, questions)\n- Low (spam, vague, irrelevant)\n\nRules:\n- Respond with ONLY one word: HIGH, MEDIUM, or LOW\n- No explanation\n\nLead:\n{{ $json.lead_text }}\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        112
+      ],
+      "id": "335930d7-b710-41a0-867a-6add80282742",
+      "name": "Lead qualification assistant",
+      "credentials": {
+        "openAiApi": {
+          "id": "6XOLdGrE24SFCZBV",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        176,
+        576
+      ],
+      "id": "a7641ed6-b556-477f-8c5f-b870f99e0de4",
+      "name": "No Operation, do nothing",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.output[0].content[0].text === 'HIGH'\n    ? $('Client Settings').item.json.notify_high\n    : $('Client Settings').item.json.notify_medium\n}}\n",
+        "subject": "={{ $json.output[0].content[0].text === 'HIGH' ? '🔥 HIGH Intent Lead' : '🟡 Medium Intent Lead' }}\n",
+        "message": "=<b> New lead received for </b> {{ $('Client Settings').item.json.client_name }} <br><br>\n\n<b> Priority: </b> {{ $json.output[0].content[0].text }} <br><br>\n\n<b> Name: </b> {{ $('New Lead Trigger').item.json.Name }} <br>\n\n<b> Email: </b> {{ $('New Lead Trigger').item.json.Email }}<br><br>\n\n<b> Message: </b><br>\n{{ $('New Lead Trigger').item.json.Message }} <br><br>\n\n<b> Submitted at: </b><br>\n{{ $('New Lead Trigger').item.json.Timestamp }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        336
+      ],
+      "id": "a8bcea96-2f2a-496a-9ad5-ddd9bf6feee7",
+      "name": "Notify High/Medium Lead",
+      "webhookId": "ecb61229-ccee-43ce-ab9b-203ebf14449e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EFHCsSCH2XsYvSgO",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Description\nAutomatically analyzes incoming leads using AI and classifies them as High, Medium, or Low intent based on their messages. High- and Medium-intent leads trigger notifications, while Low-intent leads are filtered out to reduce noise. Qualified lead details and intent scores are recorded in Google Sheets, with unique lead IDs generated automatically for dashboard tracking.\n\n**Key features:**\n- AI-powered lead intent classification\n- Automated notifications for High- and Medium-intent leads\n- Low-intent lead filtering\n- Automatic lead logging in Google Sheets\n- Sequential lead IDs for tracking\n- Dashboard-ready lead data\n- No automatic replies; human-controlled follow-up\nNo automatic replies\n\nOnly notifications\n\nDeterministic AI output (HIGH / MEDIUM / LOW)",
+        "height": 480,
+        "width": 512,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1616,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "8b9adfcb-4149-4d09-b5d7-f98871cfc196",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Links \nAdmin form link: https://docs.google.com/forms/d/1me7E5FWqFHSKlYDKaGm2nC4oPLAIL0n9lcT80Ut9RlY/edit\n\nuser form link:\nhttps://forms.gle/WmxAGoXJdVMUy4Tc7",
+        "height": 192,
+        "width": 384,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -336,
+        -224
+      ],
+      "typeVersion": 1,
+      "id": "27957589-b5f6-4a08-8334-caec1d569334",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA",
+          "mode": "list",
+          "cachedResultName": "Dashboard",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead ID": "={{ $json.lead_id }}",
+            "Lead Name": "={{ $json.lead_name }}",
+            "Status": "={{ $json.lead_intent }}",
+            "Business": "={{ $json.business_name }}",
+            "Service Needed": "={{ $json.service_needed }}",
+            "Country": "={{ $json.country }}",
+            "Quote (INR)": "={{ $json.quote_inr }}",
+            "Source": "={{ $json.source }}",
+            "Follow-up Date": "={{ $json.lead_timestamp }}",
+            "Notes": "={{ $json.lead_message }}",
+            "Owner": "Ameya"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead ID",
+              "displayName": "Lead ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Name",
+              "displayName": "Lead Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Business",
+              "displayName": "Business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service Needed",
+              "displayName": "Service Needed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quote (INR)",
+              "displayName": "Quote (INR)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Owner",
+              "displayName": "Owner",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Follow-up Date",
+              "displayName": "Follow-up Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -400,
+        432
+      ],
+      "id": "1ec620ed-18d8-4978-aeed-8a883dda9eed",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BhF59C4CBJ7NTmLU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17f959ed-0d63-426b-a7d8-445fa0ff2c98",
+              "name": "lead_name",
+              "value": "={{ $('New Lead Trigger').item.json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "c76ea254-e87b-4fa8-9259-97d14e264a39",
+              "name": "lead_email",
+              "value": "={{ $('New Lead Trigger').item.json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "42f7d686-4161-4b6e-86a8-9b86c07e3783",
+              "name": "business_name",
+              "value": "={{ $('New Lead Trigger').item.json['Business Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1aaac031-9493-40c4-8cff-b49a434a29f0",
+              "name": "country",
+              "value": "={{ $('New Lead Trigger').item.json.Country }}",
+              "type": "string"
+            },
+            {
+              "id": "cc9f47a3-3d94-4dc9-a644-e12204297dec",
+              "name": "service_needed",
+              "value": "={{ $('New Lead Trigger').item.json['Service Needed'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ab4cc2c3-1669-4ae2-ad85-e044bbe66edd",
+              "name": "quote_inr",
+              "value": "={{ $('New Lead Trigger').item.json['Quote (INR)'] }}",
+              "type": "number"
+            },
+            {
+              "id": "f6d2f41e-eebd-414b-8fbe-3925253757fd",
+              "name": "lead_intent",
+              "value": "={{ $json.output[0].content[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "8f7ddac0-a944-43ae-99c1-48d2d749bd41",
+              "name": "source",
+              "value": "={{ $('New Lead Trigger').item.json.Source }}",
+              "type": "string"
+            },
+            {
+              "id": "0d4eb1f9-05a0-401f-81fb-890a44cadc63",
+              "name": "lead_message",
+              "value": "={{ $('New Lead Trigger').item.json.Message }}",
+              "type": "string"
+            },
+            {
+              "id": "e66552c7-05e2-45da-8461-880bdd5735a3",
+              "name": "lead_timestamp",
+              "value": "={{ $('New Lead Trigger').item.json.Timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        112
+      ],
+      "id": "08e58cdc-494b-40bc-a969-8c1ae19ff899",
+      "name": "Prepare Dashboard Row"
+    },
+    {
+      "parameters": {
+        "jsCode": "const existingRows = $(\"Get row(s) in sheet\").all();\nconst newLeads = $(\"Prepare Dashboard Row\").all();\n\nlet maxId = 0;\n\nfor (const item of existingRows) {\n  const match = String(item.json[\"Lead ID\"] || \"\").match(/^L(\\d+)$/i);\n\n  if (match) {\n    maxId = Math.max(maxId, Number(match[1]));\n  }\n}\n\nreturn newLeads.map((item, index) => ({\n  json: {\n    ...item.json,\n    lead_id: `L${String(maxId + index + 1).padStart(3, \"0\")}`,\n  },\n  pairedItem: { item: index },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        432
+      ],
+      "id": "aab01478-1856-40b8-a0dd-da8ad7475fa8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA",
+          "mode": "list",
+          "cachedResultName": "Dashboard",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -928,
+        432
+      ],
+      "id": "1d55fefd-9590-4613-aabb-3287524fbbc3",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BhF59C4CBJ7NTmLU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Links \nDashboard Sheet: https://docs.google.com/spreadsheets/d/1EPayjagSZbmBRdDqpRp-6Y-wKxlcumOPMHppaU2QmTA/edit?gid=0#gid=0\n\nCode Link:\nhttps://script.google.com/u/0/home/projects/1C8M5sueLYZb5aDedhZP6tlDaaQpX7zcN5WoMiZkzOV1I72zClE1a6L9f/edit\n\nDashboard Link:\nhttps://script.google.com/macros/s/AKfycbw-YyzXH5850vk3xH9yrvey3Hoc_E4X8aMuAekH0l89bncctZPY3W8JGsa9cKPh3424qA/exec",
+        "height": 288,
+        "width": 512,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -976,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "3d4f8276-be24-49cc-aacb-036ef7d095b6",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {
+    "New Lead Trigger": [
+      {
+        "json": {
+          "Timestamp": "10/13/2026 23:58:05",
+          "Name": "AJ",
+          "Email": "aj@gmail.com",
+          "Message": "what are your services?",
+          "Business Name": "AJ Clothing",
+          "Country": "UK",
+          "Service Needed": "Automation",
+          "Quote (INR)": 27500,
+          "Source": "Referral"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "New Lead Trigger": {
+      "main": [
+        [
+          {
+            "node": "Client Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Settings": {
+      "main": [
+        [
+          {
+            "node": "Prepare Lead Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Lead Text": {
+      "main": [
+        [
+          {
+            "node": "Lead qualification assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Lead Priority": {
+      "main": [
+        [
+          {
+            "node": "Notify High/Medium Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead qualification assistant": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dashboard Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Check Lead Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dashboard Row": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3b701410-2a6d-4b6d-9cc5-ccc15ffa05f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ebb9a89b18275ec93b0191e2838a8a0c727abe8840377645f4c2322f2d509e9"
+  },
+  "id": "g5tqic9PcERFIRn9",
+  "tags": [
+    {
+      "updatedAt": "2025-12-15T11:02:30.122Z",
+      "createdAt": "2025-12-15T11:02:30.122Z",
+      "id": "Om7mJW037RfgDitP",
+      "name": "Working"
+    }
+  ]
+}
