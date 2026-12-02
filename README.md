@@ -1,3 +1,4 @@
+<img width="880" height="799" alt="lead-qualification-flow-dashboard" src="https://github.com/user-attachments/assets/d10d6122-ead4-4432-a376-0b5aa0d6372b" />
 # AI Lead Intelligence & Business Dashboard
 
 An integrated AI-powered automation system designed to streamline lead qualification and centralize business operations through an interactive web dashboard.
@@ -33,4 +34,4 @@ A custom Google Apps Script dashboard transforms spreadsheet data into a central
 
 Reduce manual lead qualification, improve sales visibility and simplify business operations through a connected automation and reporting system.
 
-(lead-qualification-flow-dashboard.gif)
+<img width="880" height="799" alt="lead-qualification-flow-dashboard" src="https://github.com/user-attachments/assets/d0bd4a2c-74e3-4e68-9cd2-0f259b83c9c2" />
