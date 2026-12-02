@@ -32,3 +32,5 @@ A custom Google Apps Script dashboard transforms spreadsheet data into a central
 ## Objective
 
 Reduce manual lead qualification, improve sales visibility and simplify business operations through a connected automation and reporting system.
+
+(lead-qualification-flow-dashboard.gif)
