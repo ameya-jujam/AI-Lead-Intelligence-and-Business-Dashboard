@@ -1,6 +1,6 @@
 <img width="880" height="799" alt="lead-qualification-flow-dashboard" src="https://github.com/user-attachments/assets/d10d6122-ead4-4432-a376-0b5aa0d6372b" />
 
-# AI Lead Intelligence & Business Dashboard
+# AI Lead Intelligence with Business Dashboard
 
 An integrated AI-powered automation system designed to streamline lead qualification and centralize business operations through an interactive web dashboard.
 
